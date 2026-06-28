@@ -753,9 +753,11 @@ function ActivityTab({
   );
 }
 
+const ENV_KEY = import.meta.env.VITE_AICOO_API_KEY as string | undefined;
+
 export default function HireNet() {
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem("hn_key") || "");
-  const [showModal, setShowModal] = useState(!localStorage.getItem("hn_key"));
+  const [apiKey, setApiKey] = useState(() => ENV_KEY || localStorage.getItem("hn_key") || "");
+  const [showModal, setShowModal] = useState(!ENV_KEY && !localStorage.getItem("hn_key"));
   const [tab, setTab] = useState("recruiter");
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
