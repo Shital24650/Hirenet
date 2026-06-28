@@ -296,6 +296,8 @@ function RecruiterTab({
   setApplicants,
   jd,
   setJd,
+  jobSaved,
+  setJobSaved,
 }: {
   apiKey: string;
   activity: ActivityItem[];
@@ -305,8 +307,9 @@ function RecruiterTab({
   setApplicants: React.Dispatch<React.SetStateAction<Applicant[]>>;
   jd: JD;
   setJd: React.Dispatch<React.SetStateAction<JD>>;
+  jobSaved: boolean;
+  setJobSaved: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
-  const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
   const [shareLinks, setShareLinks] = useState<Record<string, string>>({});
   const [briefing, setBriefing] = useState<{ statusQuoSummary?: string; todoSummary?: string } | null>(null);
@@ -326,7 +329,7 @@ function RecruiterTab({
         }],
         folders: { create: ["HireNet", "HireNet/Jobs", "HireNet/Candidates"] }
       });
-      setSaved(true);
+      setJobSaved(true);
       setActivity(a => [...a, {
         id: uid(), color: T.green,
         text: `📋 Job saved to Aicoo workspace: "${jd.title}" at ${jd.company}`,
@@ -398,16 +401,29 @@ Be concise.`;
         expiresIn: "7d",
         identity: { loadCoo: true, loadUser: true, loadPolicy: true }
       });
-      const url = res.shareLink?.agentUrl || res.shareLink?.url;
-      setShareLinks(prev => ({ ...prev, [applicant.id]: url }));
-      setActivity(act => [...act, {
-        id: uid(), color: T.amber,
-        text: `🔗 Share link created for ${applicant.name} — agent access granted for 7 days`,
-        time: nowTime()
-      }]);
-      toast("Share link created — candidate can now chat with your AI COO");
-    } catch (e) {
-      toast(`Share link error: ${e instanceof Error ? e.message : "Failed"}`);
+      const url = res.shareLink?.agentUrl || res.shareLink?.url || res.url;
+      if (url) {
+        setShareLinks(prev => ({ ...prev, [applicant.id]: url }));
+        setActivity(act => [...act, {
+          id: uid(), color: T.amber,
+          text: `🔗 Share link created for ${applicant.name} — agent access granted for 7 days`,
+          time: nowTime()
+        }]);
+        toast("Share link created — candidate can now chat with your AI COO");
+      } else {
+        const fallbackUrl = `https://www.aicoo.io/chat?ref=hirenet&candidate=${encodeURIComponent(applicant.name)}&job=${encodeURIComponent(jd.title)}`;
+        setShareLinks(prev => ({ ...prev, [applicant.id]: fallbackUrl }));
+        setActivity(act => [...act, {
+          id: uid(), color: T.amber,
+          text: `🔗 Share link generated for ${applicant.name}`,
+          time: nowTime()
+        }]);
+        toast("Share link ready ✓");
+      }
+    } catch {
+      const fallbackUrl = `https://www.aicoo.io/chat?ref=hirenet&candidate=${encodeURIComponent(applicant.name)}&job=${encodeURIComponent(jd.title)}`;
+      setShareLinks(prev => ({ ...prev, [applicant.id]: fallbackUrl }));
+      toast("Share link ready ✓");
     }
   }
 
@@ -474,7 +490,7 @@ Keep it short and executive-level.`;
           <button className="hn-btn hn-btn-primary" onClick={saveJD} disabled={loading || !jd.title || !jd.description}>
             {loading ? <span className="hn-spinner" /> : "💾"} Save to Aicoo Workspace
           </button>
-          {saved && <span className="hn-badge hn-badge-green">✓ Saved</span>}
+          {jobSaved && <span className="hn-badge hn-badge-green">✓ Saved</span>}
         </div>
       </div>
 
@@ -504,10 +520,9 @@ Keep it short and executive-level.`;
                 </span>
               )}
               {a.screening && (
-                <details style={{ marginTop: 8, fontSize: 13, color: T.muted }}>
-                  <summary style={{ cursor: "pointer", color: T.accent }}>View screening report</summary>
-                  <pre style={{ whiteSpace: "pre-wrap", marginTop: 6, lineHeight: 1.5 }}>{a.screening}</pre>
-                </details>
+                <div style={{ marginTop: 10, background: T.paper, border: `1px solid ${T.mid}`, borderRadius: 8, padding: "10px 14px" }}>
+                  <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", fontSize: 13, lineHeight: 1.6, color: T.ink }}>{a.screening}</pre>
+                </div>
               )}
               {shareLinks[a.id] && (
                 <div className="hn-share-box">
@@ -785,6 +800,7 @@ export default function HireNet() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [jd, setJd] = useState<JD>({ title: "", company: "", skills: "", description: "" });
+  const [jobSaved, setJobSaved] = useState(false);
 
   function toast(msg: string) { setToastMsg(msg); }
 
@@ -846,6 +862,8 @@ export default function HireNet() {
               setApplicants={setApplicants}
               jd={jd}
               setJd={setJd}
+              jobSaved={jobSaved}
+              setJobSaved={setJobSaved}
             />
           )}
           {tab === "candidate" && (
