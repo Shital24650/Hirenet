@@ -285,6 +285,8 @@ function ApiKeyModal({ onSave }: { onSave: (key: string) => void }) {
   );
 }
 
+interface JD { title: string; company: string; skills: string; description: string; }
+
 function RecruiterTab({
   apiKey,
   activity,
@@ -292,6 +294,8 @@ function RecruiterTab({
   toast,
   applicants,
   setApplicants,
+  jd,
+  setJd,
 }: {
   apiKey: string;
   activity: ActivityItem[];
@@ -299,8 +303,9 @@ function RecruiterTab({
   toast: (msg: string) => void;
   applicants: Applicant[];
   setApplicants: React.Dispatch<React.SetStateAction<Applicant[]>>;
+  jd: JD;
+  setJd: React.Dispatch<React.SetStateAction<JD>>;
 }) {
-  const [jd, setJd] = useState({ title: "", company: "", skills: "", description: "" });
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
   const [shareLinks, setShareLinks] = useState<Record<string, string>>({});
@@ -779,6 +784,7 @@ export default function HireNet() {
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [applicants, setApplicants] = useState<Applicant[]>([]);
+  const [jd, setJd] = useState<JD>({ title: "", company: "", skills: "", description: "" });
 
   function toast(msg: string) { setToastMsg(msg); }
 
@@ -838,6 +844,8 @@ export default function HireNet() {
               toast={toast}
               applicants={applicants}
               setApplicants={setApplicants}
+              jd={jd}
+              setJd={setJd}
             />
           )}
           {tab === "candidate" && (

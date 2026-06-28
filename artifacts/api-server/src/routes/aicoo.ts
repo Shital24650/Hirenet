@@ -20,8 +20,14 @@ router.all("/aicoo/*splat", async (req, res) => {
         : undefined,
     });
 
-    const data = await upstream.json();
-    res.status(upstream.status).json(data);
+    const contentType = upstream.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+      const data = await upstream.json();
+      res.status(upstream.status).json(data);
+    } else {
+      const text = await upstream.text();
+      res.status(upstream.status).json({ error: `Endpoint not available (HTTP ${upstream.status})`, raw: text.slice(0, 200) });
+    }
   } catch (e) {
     res.status(502).json({ error: "Proxy error", message: String(e) });
   }
