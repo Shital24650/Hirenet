@@ -11,7 +11,12 @@ async function pulse(apiKey: string, path: string, method = "GET", body: object 
     },
     body: body ? JSON.stringify(body) : undefined,
   });
-  return res.json();
+  const data = await res.json();
+  if (!res.ok) {
+    const msg = data?.error?.message || data?.message || data?.error || `HTTP ${res.status}`;
+    throw new Error(String(msg));
+  }
+  return data;
 }
 
 const T = {
@@ -323,8 +328,8 @@ function RecruiterTab({
         time: nowTime()
       }]);
       toast("Job description saved to Aicoo ✓");
-    } catch {
-      toast("Error saving — check your API key");
+    } catch (e) {
+      toast(`Error: ${e instanceof Error ? e.message : "Check your API key"}`);
     }
     setLoading(false);
   }
@@ -373,8 +378,8 @@ Be concise.`;
         time: nowTime()
       }]);
       toast(`Screening complete for ${applicant.name}`);
-    } catch {
-      toast("Screening failed — check API key");
+    } catch (e) {
+      toast(`Screening error: ${e instanceof Error ? e.message : "Check API key"}`);
     }
     setScreeningId(null);
   }
@@ -396,8 +401,8 @@ Be concise.`;
         time: nowTime()
       }]);
       toast("Share link created — candidate can now chat with your AI COO");
-    } catch {
-      toast("Could not create share link");
+    } catch (e) {
+      toast(`Share link error: ${e instanceof Error ? e.message : "Failed"}`);
     }
   }
 
@@ -422,8 +427,8 @@ Be concise.`;
         time: nowTime()
       }]);
       toast("Briefing generated ✓");
-    } catch {
-      toast("Briefing failed");
+    } catch (e) {
+      toast(`Briefing error: ${e instanceof Error ? e.message : "Failed"}`);
     }
     setBriefLoading(false);
   }
@@ -561,8 +566,8 @@ function CandidateTab({
         time: nowTime()
       }]);
       toast("Application submitted to Aicoo ✓");
-    } catch {
-      toast("Error — check your API key");
+    } catch (e) {
+      toast(`Error: ${e instanceof Error ? e.message : "Check your API key"}`);
     }
     setLoading(false);
   }
@@ -686,8 +691,8 @@ function ActivityTab({
       const runsRes = await pulse(apiKey, "/heartbeat/runs", "GET");
       setRuns(runsRes.runs?.slice(0, 5) || []);
       toast("Heartbeat run complete — Aicoo coordinating candidates");
-    } catch {
-      toast("Heartbeat failed");
+    } catch (e) {
+      toast(`Heartbeat error: ${e instanceof Error ? e.message : "Failed"}`);
     }
     setHbLoading(false);
   }
