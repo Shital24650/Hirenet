@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 
-const AICOO_BASE = "https://www.aicoo.io/api/v1";
+const AICOO_BASE = "/api/aicoo";
 
 async function pulse(apiKey: string, path: string, method = "GET", body: object | null = null) {
   const res = await fetch(`${AICOO_BASE}${path}`, {
