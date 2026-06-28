@@ -409,18 +409,28 @@ Be concise.`;
   async function runBriefing() {
     setBriefLoading(true);
     try {
-      const emailInputs = applicants.map(a => ({
-        summary: `Candidate ${a.name} applied for ${jd.title}. Status: ${a.status || "pending"}`,
-        priority: a.status === "shortlisted" ? 8 : a.status === "rejected" ? 2 : 5,
-        needsReply: a.status !== "rejected",
-        sender: a.name,
-        category: "recruiting"
-      }));
-      const res = await pulse(apiKey, "/briefing", "POST", {
-        timeDuration: "today",
-        emails: emailInputs
-      });
-      setBriefing(res);
+      const candidateSummary = applicants.map(a =>
+        `- ${a.name} (${a.skills}): status = ${a.status || "pending"}`
+      ).join("\n");
+
+      const prompt = `You are an executive hiring assistant. Generate a concise hiring briefing for today.
+
+JOB: ${jd.title} at ${jd.company}
+REQUIRED SKILLS: ${jd.skills}
+
+CANDIDATES (${applicants.length} total):
+${candidateSummary}
+
+Provide:
+1. STATUS SUMMARY — overall pipeline health in 2 sentences
+2. TOP CANDIDATES — who to prioritize and why
+3. RECOMMENDED NEXT STEPS — 2-3 clear actions for today
+
+Keep it short and executive-level.`;
+
+      const res = await pulse(apiKey, "/chat", "POST", { message: prompt, stream: false });
+      const text = res.content?.[0]?.text || res.message || "Briefing generated.";
+      setBriefing({ statusQuoSummary: text });
       setActivity(act => [...act, {
         id: uid(), color: T.green,
         text: `📊 Aicoo generated hiring briefing — ${applicants.length} candidates reviewed`,
@@ -503,10 +513,10 @@ Be concise.`;
               )}
             </div>
             <div className="hn-applicant-actions">
-              <button className="hn-btn hn-btn-ghost hn-btn-sm" onClick={() => screenCandidate(a)} disabled={screeningId === a.id || !saved}>
+              <button className="hn-btn hn-btn-ghost hn-btn-sm" onClick={() => screenCandidate(a)} disabled={screeningId === a.id || !jd.title}>
                 {screeningId === a.id ? <span className="hn-spinner hn-spinner-dark" /> : "🤖"} Screen
               </button>
-              <button className="hn-btn hn-btn-ghost hn-btn-sm" onClick={() => createShareLink(a)} disabled={!saved}>
+              <button className="hn-btn hn-btn-ghost hn-btn-sm" onClick={() => createShareLink(a)} disabled={!jd.title}>
                 🔗 Share Agent
               </button>
             </div>
@@ -516,7 +526,9 @@ Be concise.`;
         {briefing && (
           <div style={{ marginTop: 20, padding: 16, background: T.paper, borderRadius: 10, border: `1px solid ${T.mid}` }}>
             <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 14 }}>📊 Aicoo Hiring Briefing</div>
-            <div style={{ fontSize: 13, lineHeight: 1.6 }} dangerouslySetInnerHTML={{ __html: briefing.statusQuoSummary || briefing.todoSummary || "Briefing generated." }} />
+            <pre style={{ fontSize: 13, lineHeight: 1.6, whiteSpace: "pre-wrap", fontFamily: "inherit" }}>
+              {briefing.statusQuoSummary || briefing.todoSummary || "Briefing generated."}
+            </pre>
           </div>
         )}
       </div>
