@@ -1,0 +1,139 @@
+# HireNet — Multi-Agent Hiring Network on Aicoo
+
+> **AICOO Hackathon 2026** · Built by [Shital Parab](https://github.com/shitalparab2605)
+
+![HireNet Banner](https://img.shields.io/badge/Powered%20by-Aicoo%20Pulse%20API-1A6BFF?style=for-the-badge)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react)
+![Status](https://img.shields.io/badge/Status-Live-00875A?style=for-the-badge)
+
+---
+
+## What is HireNet?
+
+Hiring is a coordination problem. Candidates, recruiters, and references all operate in silos — drowning in email threads, losing context, and wasting time on manual screening.
+
+**HireNet solves this by giving every participant their own AI agent on Aicoo's Pulse network** — so hiring workflows happen agent-to-agent, automatically, across organizational boundaries.
+
+No email chaos. No lost context. Just coordinated hiring.
+
+---
+
+## Live Demo
+
+🔗 **[hirenet--shitalparab2605.replit.app](https://hirenet--shitalparab2605.replit.app/)**
+
+---
+
+## How Aicoo Powers HireNet
+
+| Workflow | Aicoo API Used |
+|---|---|
+| Save job description to agent workspace | `POST /api/v1/accumulate` |
+| Save candidate profile as persistent context | `POST /api/v1/accumulate` |
+| AI screens candidate against JD | `POST /api/v1/chat` |
+| Candidate chats with recruiter's AI COO | `POST /api/v1/chat` |
+| Share recruiter agent with candidate | `POST /api/v1/share/create` |
+| Generate daily hiring briefing | `POST /api/v1/briefing` |
+| Auto-coordinate follow-ups in background | `POST /api/v1/heartbeat/run` |
+| Bootstrap agent workspace | `POST /api/v1/init` |
+
+---
+
+## Architecture
+
+```
+╔══════════════════════════════════════════════════════════╗
+║                     HireNet UI                           ║
+║              React · Single Page Application             ║
+╠═════════════════════╦════════════════════════════════════╣
+║   🏢 Recruiter Tab  ║  👤 Candidate Tab  ║  ⚡ Activity  ║
+║   Post JD           ║  Submit Profile    ║  Live Feed    ║
+║   Screen candidates ║  Chat with COO     ║  Heartbeat    ║
+║   Share agent link  ║  Track status      ║  History      ║
+╚═════════╦═══════════╩═════════╦══════════╩══════════════╝
+          │                     │
+          ▼                     ▼
+╔═════════════════════════════════════════════════════════╗
+║                  Aicoo Pulse API                        ║
+║                                                         ║
+║  POST /init          →  Bootstrap agent workspace       ║
+║  POST /accumulate    →  Save JD + candidate context     ║
+║  POST /chat          →  AI screening + candidate Q&A    ║
+║  POST /share/create  →  Cross-person agent sharing      ║
+║  POST /briefing      →  Executive hiring summary        ║
+║  POST /heartbeat/run →  Background auto-coordination    ║
+╚═════════════════════════════════════════════════════════╝
+          │
+          ▼
+╔═════════════════════════════════════════════════════════╗
+║              Aicoo Workspace (Persistent)               ║
+║                                                         ║
+║  HireNet/                                               ║
+║  ├── Jobs/                                              ║
+║  │   └── JD: ML Engineer @ TechCorp.md                 ║
+║  └── Candidates/                                        ║
+║      ├── Candidate: Priya Sharma.md                     ║
+║      └── Screening: Priya Sharma for ML Engineer.md     ║
+╚═════════════════════════════════════════════════════════╝
+```
+
+---
+
+## Product Walkthrough
+
+### 🏢 Recruiter Flow
+1. Post a job — title, company, required skills, description
+2. HireNet saves it to your Aicoo workspace as persistent agent context
+3. Screen candidates with one click — Aicoo AI COO evaluates fit score, verdict, interview questions
+4. Shortlist → generate a share link — candidate gets direct access to your AI COO agent
+5. Run Aicoo Briefing to get executive summary of all applicants
+
+### 👤 Candidate Flow
+1. Fill profile — name, skills, experience, motivation
+2. Apply — profile saved to Aicoo coordination layer as context
+3. Chat directly with recruiter's AI COO via shared agent link
+4. Get real-time answers about role, process, next steps
+
+### ⚡ Activity Feed
+- Every agent action logged in real time
+- Run Aicoo Heartbeat to trigger background coordination
+- View heartbeat history and actions created
+
+---
+
+## Tech Stack
+
+- **Frontend** — React 18, single-file component
+- **Coordination Layer** — Aicoo Pulse API (8 endpoints)
+- **Styling** — Pure CSS, Google Fonts (Syne + Inter)
+- **Deployment** — Replit
+
+---
+
+## Key Features
+
+- ✅ Real Aicoo API integration across 8 endpoints
+- ✅ Persistent context — job and candidate data saved to Aicoo workspace
+- ✅ AI screening — fit score, verdict, interview questions via Aicoo chat
+- ✅ Cross-person agent sharing — recruiter AI COO accessible to candidates
+- ✅ Executive briefing — daily hiring summary generated by Aicoo
+- ✅ Heartbeat automation — background coordination with action tracking
+- ✅ Live activity feed — every agent action logged in real time
+- ✅ Mobile responsive
+
+---
+
+## Run Locally
+
+```bash
+git clone https://github.com/shitalparab2605/hirenet
+cd hirenet
+npm install
+npm run dev
+```
+
+---
+
+## Builder
+
+**Shital Parab**
