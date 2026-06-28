@@ -631,7 +631,12 @@ function CandidateTab({
       const body: Record<string, unknown> = { message: userMsg, stream: false };
       if (convId) body.conversationId = convId;
       const res = await pulse(apiKey, "/chat", "POST", body);
-      const reply = res.content?.[0]?.text || res.message || "Got it!";
+      const rawReply: string =
+        res.response ||
+        (Array.isArray(res.content) ? res.content[0]?.text : res.content) ||
+        res.message || res.reply || res.text || res.output || res.completion ||
+        res.choices?.[0]?.message?.content || "…";
+      const reply = rawReply.replace(/<suggestions>[\s\S]*?<\/suggestions>/gi, "").trim() || rawReply.trim();
       if (res.conversationId) setConvId(res.conversationId);
       setChat(c => [...c, { role: "ai", text: reply }]);
       setActivity(a => [...a, {
